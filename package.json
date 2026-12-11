@@ -1,26 +1,57 @@
 {
   "name": "investortools",
+  "productName": "InvestorTools",
   "version": "0.1.0",
   "private": true,
+  "description": "แดชบอร์ดวิเคราะห์หุ้นส่วนตัว (read-only) สำหรับ Windows",
+  "author": "InvestorTools",
+  "main": "electron/main.js",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/**/*.test.ts",
+    "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
+    "db:reset": "tsx --env-file-if-exists=.env scripts/reset.ts",
+    "db:demo": "tsx --env-file-if-exists=.env scripts/reset.ts && tsx --env-file-if-exists=.env scripts/seed.ts",
+    "job:daily": "tsx --env-file-if-exists=.env scripts/daily.ts",
+    "backfill": "tsx --env-file-if-exists=.env scripts/backfill.ts",
+    "electron:prepare": "node scripts/prepare-electron.mjs",
+    "electron:icon": "node scripts/make-icon.mjs",
+    "electron:dev": "node scripts/electron-dev.mjs",
+    "electron:start": "npm run build && npm run electron:prepare && npm run electron:icon && electron .",
+    "electron:pack": "npm run build && npm run electron:prepare && npm run electron:icon && electron-builder --win --dir",
+    "electron:build": "npm run build && npm run electron:prepare && npm run electron:icon && electron-builder --win"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "better-sqlite3": "^13.2.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "date-fns": "^4.4.0",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "shadcn": "^4.24.1",
+    "sonner": "^2.0.8",
+    "tw-animate-css": "^1.4.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

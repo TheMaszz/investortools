@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Electron runs the built server from .next/standalone (see electron/main.js).
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: ["better-sqlite3"],
   turbopack: {
     rules: {
       "*.css": {

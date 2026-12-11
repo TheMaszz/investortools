@@ -18,7 +18,13 @@
 /out/
 
 # production
-/build
+/build/*
+!/build/icon.png
+!/build/icon.ico
+/release
+
+# electron
+/electron/dist
 
 # misc
 .DS_Store
@@ -32,6 +38,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# local sqlite database (contains your real portfolio)
+/data/
 
 # vercel
 .vercel

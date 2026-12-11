@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'" />
+    <title>InvestorTools</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #000000;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Segoe UI", "Leelawadee UI", system-ui, sans-serif;
+        color: #f5f5f5;
+        user-select: none;
+        cursor: default;
+      }
+      .wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+      }
+      .mark {
+        width: 64px;
+        height: 64px;
+        animation: breathe 2s ease-in-out infinite;
+      }
+      .name {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      .hint {
+        font-size: 12px;
+        color: #8f8f8f;
+      }
+      @keyframes breathe {
+        0%,
+        100% {
+          opacity: 0.55;
+          transform: translateY(0);
+        }
+        50% {
+          opacity: 1;
+          transform: translateY(-2px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mark {
+          animation: none;
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <svg
+        class="mark"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 64 64"
+        role="img"
+        aria-label="InvestorTools"
+      >
+        <rect width="64" height="64" rx="14" fill="#181818" />
+        <path
+          d="M14 44 L26 32 L34 38 L50 20"
+          fill="none"
+          stroke="#f5f5f5"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="50" cy="20" r="4" fill="#4ade80" />
+      </svg>
+      <div class="name">InvestorTools</div>
+      <div class="hint">กำลังเริ่มระบบ…</div>
+    </div>
+  </body>
+</html>
