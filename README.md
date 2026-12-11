@@ -1,57 +1,53 @@
 # InvestorTools
 
-แดชบอร์ดวิเคราะห์หุ้นส่วนตัวสำหรับพอร์ตใน Webull — รวมราคา งบการเงิน ข่าว และแผนของผู้บริหาร แล้วสรุปเป็นสัญญาณ **ซื้อ / ถือ / ลดสัดส่วน / ขาย** พร้อมเหตุผล โซนซื้อ เป้าหมาย และจุดยอมแพ้
+A personal stock-analysis dashboard for a Webull portfolio. It combines prices, SEC fundamentals, company news, and management guidance into one transparent **Buy / Hold / Trim / Sell** signal with reasons, an ATR-based buy zone, a target, and a stop.
 
-> เครื่องมือช่วยตัดสินใจ ไม่ใช่คำแนะนำการลงทุน ระบบเป็น **read-only** ไม่เชื่อมสิทธิ์ซื้อขายและไม่ส่งคำสั่งไปยังโบรกเกอร์
-
----
-
-## สถานะปัจจุบัน
-
-ทำงานได้แล้ว:
-
-- พอร์ต manual: เพิ่ม/ลบหุ้น ต้นทุน จำนวนหุ้น กลุ่มธุรกิจ และบัญชี
-- ภาพรวมพอร์ต: มูลค่า กำไรขาดทุน น้ำหนัก รายการสัญญาณล่าสุด กราฟมูลค่าพอร์ต 30 วัน
-- หน้าเจาะหุ้น `tickers/[symbol]`: เหตุผล 4 ชั้นคะแนน โซนราคา ATR ข่าว และปฏิทิน
-- สรุปเช้า ความเสี่ยงพอร์ต และสมุดสัญญาณ (พร้อมผลตอบแทน 1/3 เดือนจากข้อมูลตัวอย่าง)
-- API สำหรับอ่านข้อมูลและรับงานรายวัน
-- งานรายวัน: ดึงราคาและข่าวจาก Finnhub, จำแนกข่าวด้วย AI (ถ้าตั้งค่า), สร้างสรุปเช้า
-
-ประสบการณ์ใช้งาน:
-
-- กราฟมูลค่าพอร์ตและกราฟราคารายหุ้นแบบโต้ตอบ: ลากเมาส์หรือกดลูกศรซ้ายขวา ตัวเลขหัวกราฟเปลี่ยนตามวันที่ชี้ เลือกช่วง 1 เดือน, 3 เดือน, ทั้งหมด
-- กราฟราคาซ้อนค่าเฉลี่ย 50 วัน โซนซื้อ เป้าหมาย จุดยอมแพ้ และต้นทุนของคุณ เปิดปิดได้
-- ค้นหาแบบเร็ว `Ctrl K` ไปที่หุ้นหรือหน้าใดก็ได้
-- ตารางพอร์ตเรียงได้ กรองตามสัญญาณได้ แก้ไขจำนวนหุ้นและต้นทุนได้โดยไม่ต้องลบแล้วเพิ่มใหม่
-- แถบสถานะตลาดสหรัฐและความสดของราคา เตือนเมื่อข้อมูลเก่ากว่า 36 ชั่วโมง
-- รายการสิ่งที่ควรทำในสรุปเช้า ติ๊กได้และจำไว้เฉพาะวัน
-- ปุ่มรันงานรายวันในหน้าตั้งค่า พร้อมผลแต่ละขั้น
-- มือถือใช้แถบเมนูล่างและรายการแบบการ์ดแทนตารางกว้าง
-
-ยังไม่ทำ (ตามแผนสัปดาห์ถัดไป):
-
-- คำนวณสัญญาณใหม่จากข้อมูลจริงอัตโนมัติ (ตอนนี้สัญญาณมาจาก seed หรือไลบรารีวิเคราะห์)
-- ประเมินผลสัญญาณครบกำหนด 30/90 วันโดยอัตโนมัติ
-- Watchlist, Telegram, นำเข้า CSV และซิงก์ Webull
+> Decision support, not investment advice. InvestorTools is **read-only**: it has no brokerage credentials and never sends orders.
+>
+> The interface copy is currently in Thai. This README is in English.
 
 ---
 
-## เทคโนโลยี
+## What works today
 
-| ส่วน | ที่ใช้ |
+- **Portfolio** — add, edit, and delete holdings with symbol, asset type, shares, average cost, sector, account, opened date, and notes. Supports stocks, broad-market ETFs, and sector ETFs.
+- **Dashboard** — market value, cost basis, unrealized P/L, day change, a 180-day portfolio-value chart with 1M / 3M / All ranges, a decision queue, price levels, allocation versus caps, news, morning brief, event calendar, and USD→THB conversion.
+- **Ticker page** — interactive price chart with SMA50, buy zone, target, stop, and your average cost; signal summary; entry and risk reasons; four-layer score breakdown; past signals with 1/3-month outcomes; news; and earnings/dividend events.
+- **Morning brief** — a brief generated from signals, an AI-written Thai news digest, the latest signals, and analyzed news.
+- **Risk** — position and sector concentration against configurable caps, per-asset ETF caps, and the event calendar.
+- **Signal journal** — every signal is stored with the data date it used. Outcomes are tracked at 30 and 90 days against **SPY**, with win rate, average excess return, breakdowns by confidence band and action, and a small-sample warning below 20 observations.
+- **Settings** — a live connection dashboard for every provider, editable AI/data keys, scoring weights, action thresholds, risk caps, ATR multiples, demo mode, and the cron secret. You can also run the daily job and inspect the database path from here.
+- **Daily job** — Tiingo price backfill, Finnhub quotes/news/earnings calendar, AI news classification and digest, SEC fundamentals, rule-based signals, outcome tracking, and the morning brief. Available from the UI, the CLI, or an HTTP endpoint.
+- **Windows desktop build** — Electron packaging with installer and portable builds.
+
+### Not in this version
+
+- Watchlist (the `/watchlist` page is a roadmap placeholder)
+- Telegram notifications
+- CSV import or Webull sync
+- Automatic re-tuning of scoring weights from outcomes
+
+---
+
+## Tech stack
+
+| Layer | Choice |
 | --- | --- |
 | Framework | Next.js 16.5.1 (App Router, Turbopack, Cache Components) |
-| เดสก์ท็อป | Electron 45 + electron-builder (Windows 11) |
-| UI | React 19.3, Tailwind CSS v4, shadcn/ui (base-nova), Phosphor Icons |
-| ภาษา | TypeScript |
-| ฐานข้อมูล | SQLite ผ่าน `better-sqlite3` (ไฟล์ในเครื่อง) |
-| AI | Gemini ↔ Ollama ↔ Groq สลับได้ผ่าน env พร้อม fallback |
-| แหล่งข้อมูล | Finnhub (ราคา/ข่าว), SEC EDGAR (10-K, 10-Q, 8-K, XBRL) |
-| ฟอนต์ | Geist (ตัวอักษรละตินและตัวเลข) + Anuphan (เติมเฉพาะอักษรไทย) + Geist Mono (โค้ดและคำสั่ง) |
+| Desktop | Electron 45 + electron-builder 26 (Windows 11 x64) |
+| UI | React 19.3.1, Tailwind CSS 4.3.3, Base UI, shadcn-style components, Phosphor Icons |
+| Language | TypeScript 5 |
+| Database | SQLite via `better-sqlite3` 13 (local file) |
+| AI | Gemini ↔ Groq ↔ Ollama with automatic fallback |
+| Market data | Finnhub (quotes, news, earnings calendar), Tiingo (adjusted end-of-day bars), SEC EDGAR (10-K/10-Q/8-K and XBRL) |
+| FX | `open.er-api.com` for USD→THB (no key required) |
+| Fonts | Geist for Latin text, Anuphan for Thai glyphs, Geist Mono for code |
 
 ---
 
-## เริ่มใช้งาน
+## Getting started
+
+Requirements: Node.js 20 or newer. Windows 11 is the primary target; development also works on macOS/Linux.
 
 ```bash
 npm install
@@ -59,311 +55,370 @@ copy .env.example .env      # macOS/Linux: cp .env.example .env
 npm run dev
 ```
 
-เปิด <http://localhost:3000> แล้วเพิ่มหุ้นที่หน้า **พอร์ต**
+Open <http://localhost:3000>, then add holdings on the **Portfolio** page. API keys, models, scoring weights, and risk limits are configured in **Settings** — you do not need to edit `.env`.
 
-ถ้าอยากดูหน้าจอเต็มก่อนใส่พอร์ตจริง:
-
-```bash
-npm run db:seed             # ใส่หุ้นตัวอย่าง 6 ตัว + ราคา/ข่าว/สัญญาณ
-npm run db:demo             # ล้างข้อมูลเดิมแล้ว seed ใหม่
-npm run db:reset            # ล้างข้อมูลทั้งหมด
-```
-
-ข้อมูลตัวอย่างจะถูกทำเครื่องหมาย `data_mode=demo` และแสดงแบนเนอร์เตือนบนหน้าภาพรวม ห้ามใช้ตัดสินใจลงทุนจริง
-
-### ข้อมูลจริงหรือข้อมูลตัวอย่าง?
-
-`data_mode` ในฐานข้อมูลเป็นตัวตัดสินว่าหน้าจอแสดงข้อมูลจริงหรือตัวอย่าง:
-
-- **ข้อมูลตัวอย่าง**: เกิดจาก `db:seed` / `db:demo` และมีแบนเนอร์เตือนบนหน้าภาพรวม
-- **ข้อมูลจริง**: ยังไม่มีแบนเนอร์ และราคา/ข่าวจะถูกเขียนทับด้วยข้อมูลจาก Finnhub ทุกครั้งที่รันงานรายวัน
-
-ถ้าใส่ `FINNHUB_API_KEY` แล้วแต่ยังเห็นแบนเนอร์ ให้ล้างข้อมูลตัวอย่างก่อน:
+Want to explore the UI before entering a real portfolio?
 
 ```bash
-npm run db:reset     # ล้างทุกตาราง (รวม data_mode=demo)
-# แล้วเพิ่มหุ้นจริงที่หน้า /portfolio
-npm run job:daily    # ดึงราคา + ข่าวจริง และวิเคราะห์ด้วย AI
+npm run db:seed             # 6 demo stocks with prices, news, and signals
+npm run db:demo             # reset, then seed
+npm run db:reset            # clear every table
 ```
 
-หลัง `db:reset` ค่า `data_mode` จะถูกล้าง ระบบจึงถือว่าเป็นข้อมูลจริงของคุณเอง
+`db:seed` marks the database as sample data (`data_mode=demo`) and the dashboard shows a warning banner. You can also toggle demo mode from **Settings**.
+
+> Seeded prices and news are synthetic (`Demo Wire`). Never use them for real decisions.
 
 ---
 
-## เดสก์ท็อป Windows 11 (Electron)
+## Configuration
 
-แอปเดสก์ท็อปคือหน้าต่าง Electron ที่รันเซิร์ฟเวอร์ Next.js ตัวเดียวกันในเครื่อง (127.0.0.1) แล้วแสดงผลเป็นหน้าต่างปกติ ไม่ต้องเปิดเบราว์เซอร์และไม่ต้องมี Node.js ติดตั้งตอนใช้งาน
+### Resolution order
 
-```bash
-npm run electron:dev      # พัฒนา: เปิด next dev + หน้าต่าง Electron (hot reload)
-npm run electron:start    # build แล้วเปิดหน้าต่างเดสก์ท็อปทันที (ไม่สร้าง installer)
-npm run electron:pack     # build เป็นโฟลเดอร์ release/win-unpacked ไว้ทดสอบ
-npm run electron:build    # build เป็น installer + portable ใน release/
-```
+Every runtime setting is resolved in this order:
 
-ไฟล์ที่ได้จาก `electron:build`:
+1. **SQLite** — values saved from the `/settings` page (`app_settings` table)
+2. **`.env`** — optional fallback for existing installations
+3. **Built-in defaults** — `src/lib/settings/app-config.ts` and `src/config/scoring.ts`
 
-- `release/InvestorTools-Setup-0.1.0.exe` — ตัวติดตั้ง (ติดตั้งเฉพาะผู้ใช้ ไม่ต้องสิทธิ์ admin)
-- `release/InvestorTools-0.1.0-portable.exe` — รันได้ทันทีไม่ต้องติดตั้ง
+`DATABASE_PATH` is the one exception: the app must locate the database before it can read stored settings, so it only comes from `.env` (or the default `data/investortools.db`). The desktop app sets it automatically.
 
-**ตำแหน่งข้อมูลเมื่อติดตั้งแล้ว**
+### What you can edit in Settings
 
-| อะไร | ที่อยู่ |
+| Group | Settings |
 | --- | --- |
-| ฐานข้อมูล SQLite | `%APPDATA%\InvestorTools\data\investortools.db` |
-| ไฟล์ตั้งค่า | `%APPDATA%\InvestorTools\.env` (สร้างจาก `.env.example` ครั้งแรก) |
-| บันทึกเซิร์ฟเวอร์ | `%APPDATA%\InvestorTools\logs\server.log` |
+| AI | Primary and fallback provider, Gemini API key/model/thinking budget, Groq API key/model, Ollama host/model, news per symbol, AI call cap per run |
+| Data | Finnhub API key, Tiingo API key, SEC EDGAR User-Agent, cron secret, demo mode |
+| Scoring | Weights for fundamentals, valuation, news, and technical layers; buy/hold/trim thresholds |
+| Risk | Single-stock cap, single-sector cap, broad ETF cap, sector ETF cap, ATR stop and target multiples |
 
-เปิดโฟลเดอร์ข้อมูลหรือแก้ `.env` ได้จากเมนู **ไฟล์** ในหน้าต่างแอป (กด `Alt` เพื่อแสดงเมนู) แล้วเลือก **รีสตาร์ทแอป** ให้ค่าใหม่มีผล
+Saving is all-or-nothing: every numeric field is validated on the server before anything is written.
 
-**ย้ายพอร์ตเดิมไปใช้กับแอปเดสก์ท็อป**
+### Connection dashboard
 
-1. ปิดแอปให้สนิท
-2. คัดลอกโฟลเดอร์ `data\` ของโปรเจกต์ไปไว้ที่ `%APPDATA%\InvestorTools\data\` (ทับไฟล์เดิม)
-3. เปิดแอปอีกครั้ง
+The top of `/settings` checks each service in parallel with a small real request:
 
-หมายเหตุ:
+| Service | Check |
+| --- | --- |
+| Gemini | Lists models with your key |
+| Groq | Lists models and verifies the configured model exists |
+| Ollama | Reads `/api/tags` and verifies the configured model is pulled |
+| Finnhub | Fetches a test quote |
+| Tiingo | Fetches a short window of daily bars |
+| SEC EDGAR | Downloads the ticker file with your User-Agent |
+| SQLite | Runs `SELECT 1` |
+| Cron secret | Confirms a secret is configured |
 
-- `.env` ของโปรเจกต์จะไม่ถูกฝังไปกับ installer — ความลับอยู่ในเครื่องคุณเท่านั้น
-- ตัวติดตั้งยังไม่ได้ลงลายเซ็น (code signing) Windows SmartScreen อาจเตือน ให้กด **More info → Run anyway**
-- แนะนำติดตั้งในตำแหน่งเริ่มต้น (per-user) เพื่อให้แอปเขียนแคชของ Next.js ได้ ถ้าเลือกติดตั้งใน `Program Files` ต้องรันด้วยสิทธิ์ administrator
-- อยากได้ไอคอนของตัวเอง แทนที่ `build/icon.png` / `build/icon.ico` แล้ว build ใหม่ (หรือรัน `npm run electron:icon` เพื่อสร้างจากโลโก้เดิม)
-- ถ้า build แล้วค้างตอนดาวน์โหลดเครื่องมือของ electron-builder ให้ใช้ mirror:
-  ```powershell
-  $env:ELECTRON_BUILDER_BINARIES_MIRROR = "https://npmmirror.com/mirrors/electron-builder-binaries/"
-  npm run electron:build
-  ```
-- งานรายวันยังใช้ปุ่มในหน้า **ตั้งค่า** ของแอป หรือรัน `npm run job:daily` จากโปรเจกต์ผ่าน Task Scheduler ตามหัวข้อถัดไป
+Each row shows connected / not configured / failed with a short detail and latency. **API keys never reach the browser** — the page only receives status strings.
 
----
+### Secrets
 
-## Environment variables
+Keys are stored in SQLite on your machine. The settings form only shows whether a key is configured, never the value. Leaving a secret field blank keeps the stored value; saving a new value replaces it.
 
-ค่าด้านล่างนี้ตั้งได้จากหน้า **ตั้งค่า** ในแอป (เก็บใน SQLite) และใช้ค่าใน `.env` เป็น fallback
-ค่าเดียวที่ต้องอยู่ใน `.env` คือ `DATABASE_PATH` เพราะแอปต้องรู้ตำแหน่งฐานข้อมูลก่อนจะอ่านค่าตั้งอื่นได้
-ในหน้า **ตั้งค่า** ยังมี dashboard ตรวจสอบว่าบริการใดเชื่อมต่อได้จริง (Gemini, Groq, Ollama, Finnhub, Tiingo, SEC) โดยคีย์ไม่ถูกส่งออกจากเซิร์ฟเวอร์
+### Optional `.env` fallback
 
-คัดลอกจาก `.env.example` แล้วเติมเฉพาะที่ใช้จริง ค่าเหล่านี้อยู่ฝั่ง server ทั้งหมด
-ไฟล์ `.env.example` เหลือเฉพาะ `DATABASE_PATH` — ค่าอื่นไม่ต้องคัดลอกมา ตั้งผ่านหน้า **ตั้งค่า** ได้เลย
-ตารางด้านล่างเป็นรายการที่ยังใช้เป็น fallback ได้หากต้องการตั้งผ่าน `.env`
+`.env.example` intentionally contains only `DATABASE_PATH`. The variables below still work as fallbacks if you prefer environment configuration or are upgrading an existing installation.
 
-| ตัวแปร | จำเป็น | คำอธิบาย |
+| Variable | Default | Purpose |
 | --- | --- | --- |
-| `DATABASE_PATH` | ไม่ | ตำแหน่งไฟล์ SQLite (ค่าเริ่มต้น `data/investortools.db`) — แอปเดสก์ท็อปกำหนดเป็น `%APPDATA%\InvestorTools\data` เอง |
-| `AI_PROVIDER` | ไม่ | `gemini` (ค่าเริ่มต้น), `ollama`, หรือ `groq` |
-| `AI_FALLBACK_PROVIDER` | ไม่ | ตัวสำรอง ค่าเริ่มต้น `ollama` |
-| `GEMINI_API_KEY` | ถ้าใช้ Gemini | key จาก Google AI Studio |
-| `GEMINI_MODEL` | ไม่ | ค่าเริ่มต้น `gemini-flash-lite-latest` (โควตาฟรีสูงกว่าและเร็ว) |
-| `GEMINI_THINKING_BUDGET` | ไม่ | `0` = ปิด thinking ให้ตอบเร็วขึ้น (ค่าเริ่มต้น `0`) |
-| `AI_NEWS_PER_SYMBOL` | ไม่ | จำนวนข่าวต่อหุ้นที่ส่งให้ AI วิเคราะห์ ค่าเริ่มต้น `2` (สูงสุด 5) |
-| `AI_MAX_CALLS_PER_RUN` | ไม่ | เพดานการเรียก AI ต่อรอบ ค่าเริ่มต้น `20` กันชนโควตารายวัน |
-| `OLLAMA_HOST` | ไม่ | ค่าเริ่มต้น `http://127.0.0.1:11434` |
-| `OLLAMA_MODEL` | ไม่ | ค่าเริ่มต้น `qwen3:4b` |
-| `GROQ_API_KEY` | ถ้าใช้ Groq | key จาก Groq Console |
-| `GROQ_MODEL` | ไม่ | ค่าเริ่มต้น `llama-3.3-70b-versatile` |
-| `FINNHUB_API_KEY` | ถ้าต้องการราคา/ข่าวจริง | Finnhub free tier (ตลาดสหรัฐ) |
-| `SEC_USER_AGENT` | ถ้าใช้ SEC | ต้องเป็นชื่อและอีเมลที่ติดต่อได้ เช่น `Somchai somchai@example.com` |
-| `CRON_SECRET` | แนะนำ | ถ้าตั้ง ต้องส่ง `Authorization: Bearer <secret>` กับ `/api/cron/daily` |
-| `DEMO_DATA` | ไม่ | ใช้แสดงป้ายโหมดตัวอย่างเพิ่มเติม |
+| `DATABASE_PATH` | `data/investortools.db` | SQLite file location. The desktop app sets `%APPDATA%\InvestorTools\data` automatically |
+| `AI_PROVIDER` | `gemini` | `gemini`, `groq`, or `ollama` |
+| `AI_FALLBACK_PROVIDER` | `ollama` | Provider tried when the primary fails or is not configured |
+| `GEMINI_API_KEY` | — | Key from Google AI Studio |
+| `GEMINI_MODEL` | `gemini-flash-lite-latest` | Model used for Gemini |
+| `GEMINI_THINKING_BUDGET` | `0` | `0` disables thinking for faster responses |
+| `AI_NEWS_PER_SYMBOL` | `2` | News items sent to AI per symbol (max 5) |
+| `AI_MAX_CALLS_PER_RUN` | `20` | AI call cap per daily run |
+| `OLLAMA_HOST` | `http://127.0.0.1:11434` | Local Ollama server |
+| `OLLAMA_MODEL` | `qwen3:4b` | Local model name |
+| `GROQ_API_KEY` | — | Key from Groq Console |
+| `GROQ_MODEL` | `llama-3.3-70b-versatile` | Model used for Groq |
+| `FINNHUB_API_KEY` | — | Finnhub free tier (US market quotes and news) |
+| `TIINGO_API_KEY` | — | Tiingo free tier (adjusted daily bars) |
+| `SEC_USER_AGENT` | — | A real name and contact email, e.g. `Somchai somchai@example.com` |
+| `CRON_SECRET` | — | When set, `/api/cron/daily` requires `Authorization: Bearer <secret>` |
+| `DEMO_DATA` | `false` | Fallback demo flag when `data_mode` is not stored |
 
-> `Ollama` ถือว่าพร้อมใช้งานเสมอถ้าเลือกไว้ เพราะรันในเครื่อง ไม่ต้องมี key — ถ้าไม่ได้เปิดเซิร์ฟเวอร์ ระบบจะ fallback ต่อตามลำดับ
-
----
-
-## คำสั่งที่ใช้บ่อย
-
-| คำสั่ง | ทำอะไร |
-| --- | --- |
-| `npm run dev` | dev server (Turbopack) |
-| `npm run build` | production build |
-| `npm run start` | รัน build ที่สร้างแล้ว |
-| `npm run typecheck` | ตรวจ TypeScript |
-| `npm test` | unit test ของ scoring/technical |
-| `npm run lint` | ESLint |
-| `npm run db:seed` | ใส่ข้อมูลตัวอย่าง (ไม่ทับพอร์ตที่มีอยู่) |
-| `npm run db:demo` | reset + seed |
-| `npm run db:reset` | ล้างทุกตาราง |
-| `npm run job:daily` | รันงานรายวันจาก command line |
-| `npm run electron:dev` | เปิดแอปเดสก์ท็อปโหมดพัฒนา (Electron + next dev) |
-| `npm run electron:start` | build แล้วเปิดหน้าต่างเดสก์ท็อป |
-| `npm run electron:build` | สร้าง installer + portable สำหรับ Windows |
+Ollama counts as configured whenever a host is set, because it runs locally without a key.
 
 ---
 
-## กฎการให้สัญญาณ
+## How signals are calculated
 
-ปรับได้ที่ไฟล์เดียว: `src/config/scoring.ts`
+Signals are deterministic and auditable: code computes every number. AI only reads news and filing text, then returns classifications and reasons.
 
-**น้ำหนักคะแนน**
+### Layers and default weights
 
-| ชั้น | น้ำหนัก | วัดอะไร |
+| Layer | Default weight | What it measures |
 | --- | --- | --- |
-| Fundamentals | 30% | รายได้ กำไร margin หนี้ กระแสเงินสด |
-| Valuation | 25% | P/E, PEG, EV/Sales เทียบอดีตและคู่แข่ง |
-| News & plans | 25% | guidance ดีลใหม่ ฟ้องร้อง การซื้อขายของผู้บริหาร |
-| Technical | 20% | MA50/200, RSI, ATR, แนวรับ–แนวต้าน |
+| Fundamentals | 30% | Revenue/EPS growth, margins, debt, free cash flow |
+| Valuation | 25% | P/E, PEG, EV/Sales (when available), P/E versus its own history |
+| News & plans | 25% | Guidance, deals, litigation, insider activity, classified news impact |
+| Technical | 20% | MA50/MA200, RSI, ATR, support/resistance, price trend |
 
-**เกณฑ์ตัดสินจากคะแนนรวม**
+For ETFs, fundamentals and valuation are skipped (weight 0); news and technical weights are normalized. When a layer lacks data, its weight is reduced: complete = 100%, partial = 50%, missing/skipped = 0%. Weights are renormalized. If less than **40%** of the weight has usable data, no signal is produced.
 
-| คะแนน | สัญญาณ |
+### Action thresholds
+
+| Total score | Action |
 | --- | --- |
-| ≥ 70 | ซื้อ |
-| ≥ 50 | ถือ |
-| ≥ 35 | ลดสัดส่วน |
-| < 35 | ขาย |
+| ≥ 70 | Buy |
+| ≥ 50 | Hold |
+| ≥ 35 | Trim |
+| < 35 | Sell |
 
-กฎ override ที่สำคัญ:
+Overrides:
 
-- พื้นฐาน < 30 → **ขาย** ทันที (confidence 88) แม้ข่าวระยะสั้นจะดี
-- พื้นฐาน < 40 และคะแนนรวมยัง ≥ 50 → **ลดสัดส่วน** (confidence 72)
-- Confidence = `50 + |score − 50|` จำกัดในช่วง 55–95
+- Fundamentals < 30 → **Sell** immediately (confidence 88), even if short-term news is good.
+- Fundamentals < 40 and total ≥ 50 → **Trim** (confidence 72).
+- Confidence starts at `50 + |score − 50|`, clamped to 55–95, then reduced when data coverage is low.
 
-**โซนราคาอ้างอิง ATR (ไม่ใช่การพยากรณ์)**
+### ATR price levels
 
-- โซนซื้อ: `price − 0.75×ATR` ถึง `price − 0.15×ATR`
-- เป้าหมาย: `price + 4×ATR` (ถ้า valuation ตึงมาก ใช้ `+2×ATR`)
-- จุดยอมแพ้: `price − 2×ATR`
+ATR levels are decision ranges, not price forecasts.
 
-**เพดานความเสี่ยงพอร์ต**
+| Level | Default |
+| --- | --- |
+| Buy zone | `price − 0.75×ATR` to `price − 0.15×ATR` |
+| Target | `price + 4×ATR` (`+2×ATR` when the valuation score is below 35) |
+| Stop | `price − 2×ATR` |
 
-- หุ้นตัวเดียว ≤ 15% ของมูลค่าพอร์ต
-- กลุ่มธุรกิจเดียว ≤ 40%
-- เป็นกรอบเตือน ระบบไม่บังคับขาย
+### Portfolio risk caps
 
-ตัวเลขทั้งหมดคำนวณด้วยโค้ด AI ทำหน้าที่เพียงอ่านข้อความ (ข่าว/เอกสาร) และให้คะแนนพร้อมเหตุผลเท่านั้น
+| Limit | Default |
+| --- | --- |
+| Single stock | 15% of portfolio value |
+| Broad-market ETF | 75% |
+| Sector ETF | 25% |
+| Single sector | 40% |
+
+These are warnings, not forced sells. When a position exceeds its cap, a portfolio guard can subtract up to 20 points from the total score (linear from the cap to 1.5× the cap).
+
+All defaults live in `src/config/scoring.ts`; change them in **Settings** to apply immediately.
 
 ---
 
-## งานรายวันและ Task Scheduler
+## Daily job and scheduling
 
-endpoint: `POST /api/cron/daily` (รองรับ `GET` เพื่อความสะดวกของ scheduler)
+Run from the **Settings** page, the CLI, or HTTP:
 
 ```powershell
 curl.exe -X POST http://localhost:3000/api/cron/daily -H "authorization: Bearer YOUR_SECRET"
-```
 
-หรือรันตรงจากโปรเจกต์:
-
-```powershell
 npm run job:daily
 ```
 
-**วิธีที่ง่ายที่สุด (ใช้คนเดียวในเครื่อง ไม่ต้องเปิดแอปและไม่ต้องใช้ `CRON_SECRET`):**
-ให้ Task Scheduler รัน `scripts/run-daily.ps1` ซึ่งเรียก `npm run job:daily` ตรง ๆ แล้วเขียนผลลง `data/job-daily.log`
+`POST` and `GET` are both accepted. If `CRON_SECRET` is configured (in Settings or `.env`), the request must include the Bearer token; otherwise the endpoint is open on localhost.
+
+Steps, in order:
+
+1. **Prices** — backfill adjusted daily bars for holdings plus `SPY` (Tiingo)
+2. **Quotes** — latest quote per symbol (Finnhub), throttled to about 1.1 seconds per symbol
+3. **News** — company news from the last 3 days, up to 5 items per symbol (Finnhub)
+4. **Analyze** — AI classifies pending news with caching and the configured call cap
+5. **Digest** — AI writes a Thai digest of the most important news
+6. **Fundamentals** — refresh SEC XBRL metrics for holdings
+7. **Signals** — generate rule-based signals from stored bars, fundamentals, and classified news
+8. **Outcomes** — record 30/90-day outcomes versus SPY when due
+9. **Brief** — build the morning brief from today's signals
+
+Every step reports `ok`, `skipped`, or `failed`. Results are stored in `job_runs` and shown in the UI.
+
+### Windows Task Scheduler
+
+The simplest single-user setup does not need the app to stay open and does not need a cron secret. Point Task Scheduler at `scripts/run-daily.ps1`, which runs `npm run job:daily` and appends output to `data/job-daily.log`.
 
 ```powershell
-$root = "D:\DEV\investortools"
+$root = "C:\path\to\investortools"
 $action = New-ScheduledTaskAction -Execute powershell.exe -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$root\scripts\run-daily.ps1`"" -WorkingDirectory $root
 $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Tuesday,Wednesday,Thursday,Friday,Saturday -At 7:00AM
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
 Register-ScheduledTask -TaskName investortools-daily -Action $action -Trigger $trigger -Settings $settings
 ```
 
-อังคารถึงเสาร์ 07:00 เวลาไทย ตรงกับช่วงหลังตลาดสหรัฐปิด (จันทร์ถึงศุกร์ตามเวลาสหรัฐ) ถ้าเครื่องปิดตอนนั้น จะรันให้เมื่อเปิดเครื่อง ทดสอบทันทีด้วย `Start-ScheduledTask investortools-daily` ลบด้วย `Unregister-ScheduledTask investortools-daily`
+The Tuesday–Saturday 07:00 Asia/Bangkok schedule follows the US close (Monday–Friday US time). If the machine is off, the task runs when it next starts. Test with `Start-ScheduledTask investortools-daily`; remove it with `Unregister-ScheduledTask investortools-daily`.
 
-ตั้งผ่านหน้าจอ (วิธีเรียก endpoint ต้องเปิดแอปค้างไว้):
+To call the HTTP endpoint from Task Scheduler instead, keep the app running and use:
 
-1. Create Task → Triggers → Daily 07:00
-2. Actions → Start a program
-   - Program: `powershell.exe`
-   - Arguments: `-NoProfile -Command "Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/cron/daily -Headers @{ Authorization = 'Bearer YOUR_SECRET' }"`
-   - Start in: `D:\DEV\investortools`
-3. ต้องมี `npm run dev` หรือ `npm run start` ทำงานอยู่ก่อน
+```powershell
+powershell.exe -NoProfile -Command "Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/cron/daily -Headers @{ Authorization = 'Bearer YOUR_SECRET' }"
+```
 
-บน macOS/Linux ใช้ cron:
+On macOS/Linux:
 
 ```cron
 0 7 * * 1-5 curl -s -X POST http://localhost:3000/api/cron/daily -H "authorization: Bearer YOUR_SECRET"
 ```
 
-ผลลัพธ์ของงานจะถูกบันทึกในตาราง `job_runs` และแสดงสถานะแต่ละขั้น (ok / skipped / failed)
+---
+
+## Pages and API
+
+| Route | Page |
+| --- | --- |
+| `/` | Portfolio overview and decisions |
+| `/portfolio` | Holdings, allocation, and risk rules |
+| `/tickers/[symbol]` | Four-layer analysis for one symbol |
+| `/morning` | Morning brief and AI news digest |
+| `/risk` | Concentration, caps, and event calendar |
+| `/journal` | Signal journal and benchmark outcomes |
+| `/watchlist` | Roadmap placeholder |
+| `/settings` | Connection status, all settings, daily job |
+
+| API | Capability |
+| --- | --- |
+| `GET /api/health` | Database status and non-secret config flags |
+| `GET/POST /api/holdings` | List holdings with summary / create a holding (Zod validated) |
+| `GET/DELETE /api/holdings/[id]` | Read or delete one holding |
+| `GET /api/tickers/[symbol]` | Position, latest signal, total score, and recent news |
+| `GET/POST /api/cron/daily` | Run the daily job (Bearer token when a secret is configured) |
 
 ---
 
-## เส้นทางและ API
-
-| เส้นทาง | หน้า |
-| --- | --- |
-| `/` | ภาพรวมพอร์ตและสัญญาณที่ต้องตัดสินใจ |
-| `/portfolio` | จัดการหุ้นและน้ำหนักกลุ่มธุรกิจ |
-| `/tickers/[symbol]` | วิเคราะห์รายหุ้น 4 ชั้น |
-| `/morning` | สรุปเช้า |
-| `/risk` | ความเสี่ยงพอร์ตและเพดาน |
-| `/journal` | สมุดสัญญาณและผลตอบแทน |
-| `/watchlist` | ฟีเจอร์ที่วางแผนไว้ |
-| `/settings` | สถานะการเชื่อมต่อ API, น้ำหนักคะแนน, คำสั่งงาน |
-
-| API | ความสามารถ |
-| --- | --- |
-| `GET /api/health` | สถานะฐานข้อมูลและ config (ไม่ส่ง secret) |
-| `GET/POST /api/holdings` | อ่าน/เพิ่มหุ้น (POST ตรวจด้วย zod) |
-| `GET/DELETE /api/holdings/[id]` | อ่าน/ลบหุ้น |
-| `GET /api/tickers/[symbol]` | ข้อมูลรวมของหุ้น |
-| `GET/POST /api/cron/daily` | งานรายวัน (ใส่ secret ได้) |
-
----
-
-## โครงสร้างโปรเจกต์
+## Project structure
 
 ```text
 src/
   app/
-    (app)/              # หน้าจอหลักที่ใช้ layout เดียวกัน
-      page.tsx          # ภาพรวม
-      portfolio/        # พอร์ต + server actions
-      tickers/[symbol]/ # เจาะหุ้น
+    (app)/                  # Main screens sharing the app shell
+      page.tsx              # Dashboard
+      portfolio/            # Holdings + server actions
+      tickers/[symbol]/     # Ticker analysis
       morning/ risk/ journal/ watchlist/ settings/
-    api/                # route handlers
-    layout.tsx          # ฟอนต์ ธีม dark metadata
-    globals.css         # design tokens + named text styles
+    api/                    # Route handlers
+    layout.tsx              # Fonts, metadata, dark theme
+    globals.css             # Design tokens and named text styles
   components/
-    common/ dashboard/ layout/ portfolio/ ui/
+    charts/ common/ dashboard/ layout/ morning/ portfolio/ settings/ ticker/ ui/
   config/
-    scoring.ts          # น้ำหนัก เกณฑ์ และเพดานความเสี่ยง
-    nav.ts              # เมนู
+    scoring.ts              # Default weights, thresholds, price rules, risk caps
+    settings-keys.ts        # Canonical SQLite setting keys
+    nav.ts                  # Navigation
   lib/
-    ai/                 # Gemini / Ollama / Groq + fallback + JSON validation
-    analysis/           # fundamentals, valuation, news, technicals, signal
-    db/                 # client, schema, repositories
-    domain/types.ts     # ชนิดข้อมูลกลาง
-    jobs/daily.ts       # pipeline งานรายวัน
-    portfolio/service.ts
-    providers/          # Finnhub, SEC EDGAR
-    scoring/            # สูตรคะแนน + unit test
-scripts/                # seed, reset, daily (tsx)
-electron/               # Electron main process + splash + icon
-electron-builder.yml    # การแพ็กเกจ installer/portable สำหรับ Windows
+    ai/                     # Gemini / Groq / Ollama + fallback + JSON validation
+    analysis/               # Fundamentals, valuation, news, technicals, signals
+    db/                     # Client, schema, migrations, repositories
+    domain/types.ts         # Shared domain types
+    jobs/                   # Daily job, news analysis, backfill, outcomes, brief
+    portfolio/service.ts    # Portfolio calculations
+    providers/              # Finnhub, Tiingo, SEC EDGAR
+    scoring/                # Score rules + unit tests
+    settings/               # Runtime config + connection checks
+scripts/                    # seed, reset, daily, backfill, PowerShell runner
+electron/                   # Electron main process + splash + icon
+electron-builder.yml        # Windows installer/portable packaging
 docs/ARCHITECTURE.md
-data/                   # SQLite (gitignored)
+data/                       # SQLite database (gitignored)
 ```
 
 ---
 
-## ข้อมูลและ backup
+## Data, backup, and portability
 
-- ฐานข้อมูลคือไฟล์ `data/investortools.db` (โหมด WAL จะมี `-wal`/`-shm` ระหว่างใช้งาน)
-- backup: ปิดแอปก่อน แล้วคัดลอกทั้งโฟลเดอร์ `data/`
-- ไฟล์ฐานข้อมูลถูก ignore ใน git เพราะมีพอร์ตจริงของคุณ
+- The database is a single SQLite file at `data/investortools.db`. WAL mode may create `-wal` and `-shm` while the app is running.
+- Back up by closing the app and copying the whole `data/` folder.
+- The database is gitignored because it contains your real portfolio.
+- To move a portfolio into the desktop app, close it first, copy the project's `data/` folder over `%APPDATA%\InvestorTools\data\`, then reopen the app.
 
 ---
 
-## แก้ปัญหาที่พบบ่อย
+## Windows desktop app (Electron)
 
-| อาการ | ตรวจ |
+The desktop app runs the same Next.js server locally on `127.0.0.1` inside an Electron window. Users do not need Node.js installed.
+
+```bash
+npm run electron:dev      # next dev + Electron window with hot reload
+npm run electron:start    # build, then open the desktop window
+npm run electron:pack     # build an unpacked folder in release/win-unpacked
+npm run electron:build    # build installer + portable in release/
+```
+
+Artifacts from `electron:build`:
+
+- `release/InvestorTools-Setup-0.1.0.exe` — per-user installer, no admin required
+- `release/InvestorTools-0.1.0-portable.exe` — run without installing
+
+Installed data locations:
+
+| Item | Location |
 | --- | --- |
-| หน้าเว็บขึ้น 500 เรื่องฐานข้อมูล | โฟลเดอร์ `data/` เขียนได้ และไม่ได้เปิดไฟล์ด้วยโปรแกรมอื่น |
-| `better-sqlite3` โหลดไม่ได้หลังเปลี่ยน Node | `npm rebuild better-sqlite3` |
-| ราคา/ข่าวไม่ขึ้น | ตั้ง `FINNHUB_API_KEY` ใน `.env` แล้วรัน `npm run job:daily` (คำสั่งนี้โหลด `.env` ให้อัตโนมัติ) |
-| AI ไม่ทำงาน | ตั้ง key ของ provider หรือเปิด Ollama; งานจะยังเก็บข่าวดิบไว้ |
-| AI ขึ้น 429 / โควตาเต็ม | free tier ของ `gemini-3.x-flash` จำกัดเพียง ~20 ครั้ง/วัน เปลี่ยนเป็น `gemini-flash-lite-latest` หรือลด `AI_NEWS_PER_SYMBOL` |
-| สัญญาณไม่เปลี่ยนตามข่าว | ปัจจุบันยังไม่มีตัวสร้างสัญญาณอัตโนมัติจากข้อมูลจริง (อยู่ในแผนถัดไป) |
-| ต้องการเริ่มพอร์ตจริง | `npm run db:reset` แล้วเพิ่มหุ้นเอง |
+| SQLite database | `%APPDATA%\InvestorTools\data\investortools.db` |
+| Settings file | `%APPDATA%\InvestorTools\.env` (created from `.env.example` on first run) |
+| Server log | `%APPDATA%\InvestorTools\logs\server.log` |
+
+Use the **File** menu (press `Alt` to reveal it) to open the data folder or `.env`, then choose **Restart app** for changes to take effect.
+
+Notes:
+
+- The project's `.env` is never bundled into the installer; secrets stay on your machine.
+- The installer is not code-signed, so Windows SmartScreen may warn you. Choose **More info → Run anyway**.
+- Install in the default per-user location so Next.js can write its cache. Installing under `Program Files` requires administrator rights.
+- To use your own icon, replace `build/icon.png` / `build/icon.ico` and rebuild, or run `npm run electron:icon`.
+- If electron-builder stalls while downloading tools, use a mirror:
+
+  ```powershell
+  $env:ELECTRON_BUILDER_BINARIES_MIRROR = "https://npmmirror.com/mirrors/electron-builder-binaries/"
+  npm run electron:build
+  ```
 
 ---
 
-## ข้อจำกัด
+## Scripts
 
-- Finnhub free tier จำกัดอัตราการเรียก งานรายวันจึงหน่วงประมาณ 1.1 วินาทีต่อ symbol
-- SEC ต้องมี User-Agent จริงและไม่เกิน 10 request/วินาที
-- ไม่มีระบบ login — ใช้ในเครื่องตัวเองเท่านั้น ถ้าเปิดสู่ LAN ควรมี reverse proxy และรหัสผ่าน
-- ตัวเลขและสัญญาณเป็นเครื่องมือช่วยตัดสินใจ ไม่รับประกันผลตอบแทน
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Development server (Turbopack) |
+| `npm run build` | Production build |
+| `npm run start` | Run the production build |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Unit tests for scoring, signals, jobs, DB, and settings |
+| `npm run lint` | ESLint |
+| `npm run db:seed` | Insert demo data without replacing an existing portfolio |
+| `npm run db:demo` | Reset, then seed |
+| `npm run db:reset` | Clear every table |
+| `npm run job:daily` | Run the daily job from the CLI |
+| `npm run backfill` | Backfill adjusted daily bars (holdings + SPY, 2 years by default) |
+| `npm run electron:dev` | Desktop app in development (Electron + next dev) |
+| `npm run electron:start` | Build and open the desktop app |
+| `npm run electron:build` | Build the Windows installer and portable app |
+
+Backfill options:
+
+```bash
+npm run backfill -- --years=5
+npm run backfill -- --symbols=AAPL,MSFT,SPY
+npm run backfill -- --full        # refetch the full range even if stored bars exist
+```
+
+---
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| 500 error about the database | The `data/` folder is writable and the file is not open in another program |
+| `better-sqlite3` fails after changing Node | `npm rebuild better-sqlite3` |
+| No quotes or news | Set Finnhub (and Tiingo for history) in **Settings**, then run `npm run job:daily` |
+| Chart shows no history | `npm run backfill` (needs a Tiingo key) or add the symbol with more bars |
+| No signals | Run the daily job; signals need enough price bars, fundamentals, and classified news (at least 40% data coverage) |
+| AI not working | Configure a provider key or open Ollama; raw news is still stored if AI fails |
+| AI returns 429 | Free-tier quota exhausted; switch to `gemini-flash-lite-latest` or lower news per symbol |
+| SEC returns 403 | Set a real `SEC_USER_AGENT` with a contact email in **Settings** |
+| Ollama not connected | Start Ollama and run `ollama pull <model>` for the configured model |
+| Demo banner will not go away | Run `npm run db:reset` or turn off demo mode in **Settings** |
+| Desktop app blocked by SmartScreen | Choose **More info → Run anyway** (the installer is unsigned) |
+
+---
+
+## Limitations and safety
+
+- Finnhub's free tier is rate limited; the daily job waits about 1.1 seconds between symbols.
+- Tiingo's free tier has hourly and daily limits; the backfill command respects request delays.
+- SEC requires a real User-Agent and limits traffic to 10 requests per second.
+- ATR levels are ranges derived from volatility, not forecasts.
+- The US market chip models regular weekday sessions only; exchange holidays are not included.
+- There is no login. Run the app on your own machine. If you expose it to a LAN, put it behind a reverse proxy with authentication.
+- Numbers and signals are decision-support tools. They do not guarantee returns; verify source data before acting.
+
+---
+
